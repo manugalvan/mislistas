@@ -189,10 +189,10 @@ body {
   flex-shrink: 0;
 }
 
-/* Barra Buscar + Filtrar */
+/* Barra Buscar + Filtrar fija bajo el encabezado */
 .toolbar-row {
   position: sticky;
-  top: 77px;
+  top: 96px;
   z-index: 15;
   width: 100%;
   display: grid;
@@ -293,7 +293,7 @@ body {
 }
 
 .scroll-content.has-bottom-cta {
-  padding-bottom: calc(var(--cta-height) + env(safe-area-inset-bottom, 0px) + 12px);
+  padding-bottom: calc(var(--cta-height) + env(safe-area-inset-bottom, 0px) + 32px);
 }
 
 .list-item {
@@ -652,3 +652,8 @@ body {
   font-size: 1.65rem;
   font-weight: 400;
 }
+```[cite: 13]
+
+*(Nota: `index.html` y `app.js` no requieren cambios respecto a los que ya tienes en `index_2.html` y `app_2.js`[cite: 11, 12].)*
+
+¿Qué otra pantalla o ajuste quieres continuar?
