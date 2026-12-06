@@ -11,6 +11,7 @@
   --danger-sheet-hover: #e60045;
   --font-stack: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --cta-height: 84px;
+  --bottom-bar-offset: 132px;
 }
 
 *,
@@ -189,16 +190,17 @@ body {
   flex-shrink: 0;
 }
 
-/* Barra Buscar + Filtrar fija bajo el encabezado */
+/* Barra Buscar + Filtrar fija sin desfase */
 .toolbar-row {
   position: sticky;
-  top: 96px;
+  top: calc(40px + 3.4125rem + 1px);
   z-index: 15;
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background-color: var(--bg-toolbar);
   border-bottom: 1px solid var(--border-hairline);
+  margin-top: -1px;
 }
 
 .search-box {
@@ -293,7 +295,7 @@ body {
 }
 
 .scroll-content.has-bottom-cta {
-  padding-bottom: calc(var(--cta-height) + env(safe-area-inset-bottom, 0px) + 32px);
+  padding-bottom: calc(var(--bottom-bar-offset) + 24px);
 }
 
 .list-item {
@@ -652,8 +654,3 @@ body {
   font-size: 1.65rem;
   font-weight: 400;
 }
-```[cite: 13]
-
-*(Nota: `index.html` y `app.js` no requieren cambios respecto a los que ya tienes en `index_2.html` y `app_2.js`[cite: 11, 12].)*
-
-¿Qué otra pantalla o ajuste quieres continuar?

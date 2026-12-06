@@ -298,6 +298,15 @@ function renderViewsVisibility() {
   });
 }
 
+function syncBottomOffset() {
+  const activeBottomBar = document.querySelector(".view.is-active .bottom-cta-wrap");
+  if (!activeBottomBar) return;
+  const height = Math.ceil(activeBottomBar.getBoundingClientRect().height);
+  if (height > 0) {
+    document.documentElement.style.setProperty("--bottom-bar-offset", `${height}px`);
+  }
+}
+
 function renderMisListas() {
   const container = document.getElementById("listas-container");
   const searchInput = document.getElementById("search-listas");
@@ -428,6 +437,7 @@ function render() {
   if (state.currentView === "misListas") renderMisListas();
   if (state.currentView === "detalleLista") renderDetalleLista();
   if (state.currentView === "productos") renderProductos();
+  requestAnimationFrame(syncBottomOffset);
 }
 
 /* Eventos */
@@ -706,6 +716,8 @@ function bindEvents() {
     closeModal();
     cb(val);
   });
+
+  window.addEventListener("resize", syncBottomOffset);
 }
 
 bindEvents();
