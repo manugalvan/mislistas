@@ -11,6 +11,7 @@
   --danger-sheet-hover: #e60045;
   --font-stack: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --cta-height: 84px;
+  --header-height: 95px;
   --bottom-bar-offset: 132px;
 }
 
@@ -193,14 +194,14 @@ body {
 /* Barra Buscar + Filtrar fija sin desfase */
 .toolbar-row {
   position: sticky;
-  top: calc(40px + 3.4125rem + 1px);
+  top: calc(var(--header-height) - 1px);
   z-index: 15;
   width: 100%;
   display: grid;
   grid-template-columns: 1fr 1fr;
   background-color: var(--bg-toolbar);
+  border-top: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
-  margin-top: -1px;
 }
 
 .search-box {

@@ -298,12 +298,21 @@ function renderViewsVisibility() {
   });
 }
 
-function syncBottomOffset() {
+function syncStickyOffsets() {
+  const activeHeader = document.querySelector(".view.is-active .screen-header");
+  if (activeHeader) {
+    const headerHeight = Math.round(activeHeader.getBoundingClientRect().height);
+    if (headerHeight > 0) {
+      document.documentElement.style.setProperty("--header-height", `${headerHeight}px`);
+    }
+  }
+
   const activeBottomBar = document.querySelector(".view.is-active .bottom-cta-wrap");
-  if (!activeBottomBar) return;
-  const height = Math.ceil(activeBottomBar.getBoundingClientRect().height);
-  if (height > 0) {
-    document.documentElement.style.setProperty("--bottom-bar-offset", `${height}px`);
+  if (activeBottomBar) {
+    const bottomHeight = Math.ceil(activeBottomBar.getBoundingClientRect().height);
+    if (bottomHeight > 0) {
+      document.documentElement.style.setProperty("--bottom-bar-offset", `${bottomHeight}px`);
+    }
   }
 }
 
@@ -437,7 +446,7 @@ function render() {
   if (state.currentView === "misListas") renderMisListas();
   if (state.currentView === "detalleLista") renderDetalleLista();
   if (state.currentView === "productos") renderProductos();
-  requestAnimationFrame(syncBottomOffset);
+  requestAnimationFrame(syncStickyOffsets);
 }
 
 /* Eventos */
@@ -717,7 +726,7 @@ function bindEvents() {
     cb(val);
   });
 
-  window.addEventListener("resize", syncBottomOffset);
+  window.addEventListener("resize", syncStickyOffsets);
 }
 
 bindEvents();
