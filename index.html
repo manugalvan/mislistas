@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Listas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+
+    <!-- INICIO -->
+    <section id="view-home" class="view is-active" aria-label="Pantalla inicial">
+      <header class="top-nav-stack">
+        <button type="button" class="nav-row" id="go-mis-listas">
+          <span class="nav-row__title">Mis listas</span>
+          <span class="circle-icon" aria-hidden="true">
+            <img src="icons/arrow-right.svg" alt="" class="icon-svg" />
+          </span>
+        </button>
+        <button type="button" class="nav-row" id="go-productos">
+          <span class="nav-row__title">Productos</span>
+          <span class="circle-icon" aria-hidden="true">
+            <img src="icons/arrow-right.svg" alt="" class="icon-svg" />
+          </span>
+        </button>
+      </header>
+      <main class="home-spacer"></main>
+    </section>
+
+    <!-- MIS LISTAS -->
+    <section id="view-mis-listas" class="view" aria-label="Mis listas">
+      <header class="screen-header">
+        <h1 class="screen-title">Mis listas</h1>
+        <button type="button" class="circle-btn" id="back-to-home" aria-label="Volver al inicio">
+          <img src="icons/arrow-left.svg" alt="" class="icon-svg" />
+        </button>
+      </header>
+
+      <div class="toolbar-row">
+        <div class="search-box">
+          <label for="search-listas" class="sr-only">Buscar listas</label>
+          <input
+            type="search"
+            id="search-listas"
+            class="search-input"
+            placeholder="Buscar"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filter-dropdown" id="filter-dropdown-listas">
+          <button
+            type="button"
+            class="filter-trigger"
+            id="filter-trigger-listas"
+            aria-expanded="false"
+            aria-controls="filter-menu-listas"
+          >
+            Filtrar
+          </button>
+          <ul class="filter-menu" id="filter-menu-listas" role="menu">
+            <li role="none">
+              <button type="button" class="filter-option is-selected" data-menu="listas" data-sort="az" role="menuitem">
+                A – Z
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="filter-option" data-menu="listas" data-sort="za" role="menuitem">
+                Z – A
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="filter-option" data-menu="listas" data-sort="newest" role="menuitem">
+                Más nuevo
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="filter-option" data-menu="listas" data-sort="oldest" role="menuitem">
+                Más viejo
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <main class="scroll-content has-bottom-cta" id="listas-container"></main>
+
+      <footer class="bottom-cta-wrap">
+        <button type="button" class="bottom-cta" id="btn-nueva-lista">
+          <span class="bottom-cta__label">Nueva lista</span>
+          <span class="circle-icon circle-icon--cta" aria-hidden="true">
+            <img src="icons/plus.svg" alt="" class="icon-svg" />
+          </span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- DETALLE DE LISTA -->
+    <section id="view-detalle-lista" class="view" aria-label="Detalle de lista">
+      <header class="screen-header">
+        <h1 class="screen-title screen-title--compact" id="detalle-titulo">Lista</h1>
+        <div class="header-actions">
+          <button
+            type="button"
+            class="circle-btn circle-btn--danger"
+            id="btn-borrar-lista"
+            aria-label="Borrar lista"
+          >
+            <img src="icons/trash.svg" alt="" class="icon-svg icon-svg--danger" />
+          </button>
+          <button
+            type="button"
+            class="circle-btn"
+            id="btn-editar-lista"
+            aria-label="Editar nombre de lista"
+          >
+            <img src="icons/edit.svg" alt="" class="icon-svg" />
+          </button>
+          <button
+            type="button"
+            class="circle-btn"
+            id="back-to-mis-listas"
+            aria-label="Volver a Mis listas"
+          >
+            <img src="icons/arrow-left.svg" alt="" class="icon-svg" />
+          </button>
+        </div>
+      </header>
+
+      <main class="scroll-content has-bottom-cta" id="detalle-items-container"></main>
+
+      <footer class="bottom-cta-wrap">
+        <button type="button" class="bottom-cta" id="btn-agrega-productos">
+          <span class="bottom-cta__label">Agrega productos</span>
+          <span class="circle-icon circle-icon--cta" aria-hidden="true">
+            <img src="icons/plus.svg" alt="" class="icon-svg" />
+          </span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- PANTALLA PRODUCTOS -->
+    <section id="view-productos" class="view" aria-label="Productos">
+      <header class="screen-header">
+        <h1 class="screen-title">Productos</h1>
+        <button type="button" class="circle-btn" id="back-from-productos" aria-label="Volver al inicio">
+          <img src="icons/arrow-left.svg" alt="" class="icon-svg" />
+        </button>
+      </header>
+
+      <div class="toolbar-row">
+        <div class="search-box">
+          <label for="search-productos" class="sr-only">Buscar productos</label>
+          <input
+            type="search"
+            id="search-productos"
+            class="search-input"
+            placeholder="Buscar"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filter-dropdown" id="filter-dropdown-productos">
+          <button
+            type="button"
+            class="filter-trigger"
+            id="filter-trigger-productos"
+            aria-expanded="false"
+            aria-controls="filter-menu-productos"
+          >
+            Filtrar
+          </button>
+          <ul class="filter-menu" id="filter-menu-productos" role="menu">
+            <li role="none">
+              <button type="button" class="filter-option is-selected" data-menu="productos" data-sort="az" role="menuitem">
+                A – Z
+              </button>
+            </li>
+            <li role="none">
+              <button type="button" class="filter-option" data-menu="productos" data-sort="za" role="menuitem">
+                Z – A
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <main class="scroll-content has-bottom-cta" id="productos-container"></main>
+
+      <footer class="bottom-cta-wrap">
+        <button type="button" class="bottom-cta" id="btn-nuevo-producto">
+          <span class="bottom-cta__label">Nuevo producto</span>
+          <span class="circle-icon circle-icon--cta" aria-hidden="true">
+            <img src="icons/plus.svg" alt="" class="icon-svg" />
+          </span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- MODAL PARA CREAR / EDITAR TEXTO -->
+    <div class="modal-backdrop" id="modal-backdrop" hidden>
+      <div class="modal-card modal-card--sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-sheet-header">
+          <h2 class="modal-sheet-title" id="modal-title">Nuevo producto</h2>
+        </div>
+        <form id="modal-form" class="modal-sheet-form">
+          <div class="modal-sheet-input-wrap">
+            <label for="modal-input" class="sr-only" id="modal-label">Nombre</label>
+            <input
+              type="text"
+              id="modal-input"
+              class="modal-sheet-input"
+              placeholder="Ejemplo: Arroz"
+              required
+              autocomplete="off"
+            />
+          </div>
+          <div class="modal-sheet-actions">
+            <button type="button" class="modal-sheet-btn modal-sheet-btn--cancel" id="modal-cancel">Cancelar</button>
+            <button type="submit" class="modal-sheet-btn modal-sheet-btn--confirm" id="modal-submit">Crear</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL PARA CONFIRMAR BORRADO -->
+    <div class="modal-backdrop" id="confirm-backdrop" hidden>
+      <div class="modal-card modal-card--sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="modal-sheet-header">
+          <h2 class="modal-sheet-title" id="confirm-title">¿Quieres borrar este producto?</h2>
+        </div>
+        <div class="modal-sheet-actions">
+          <button type="button" class="modal-sheet-btn modal-sheet-btn--cancel" id="confirm-cancel">No borrar</button>
+          <button type="button" class="modal-sheet-btn modal-sheet-btn--danger" id="confirm-accept">Borrar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL PARA SELECCIONAR PRODUCTOS DEL CATÁLOGO -->
+    <div class="modal-backdrop" id="picker-backdrop" hidden>
+      <div class="modal-card modal-card--picker" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+        <div class="picker-header">
+          <h2 class="modal-title" id="picker-title">Seleccionar producto</h2>
+          <button type="button" class="circle-btn circle-btn--sm" id="picker-close" aria-label="Cerrar selector">
+            <img src="icons/arrow-left.svg" alt="" class="icon-svg icon-svg--sm" />
+          </button>
+        </div>
+
+        <div class="picker-search-wrap">
+          <label for="picker-search" class="sr-only">Buscar en productos</label>
+          <input
+            type="search"
+            id="picker-search"
+            class="modal-input modal-input--compact"
+            placeholder="Buscar producto creado..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="picker-list" id="picker-list"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
