@@ -821,6 +821,26 @@ function bindEvents() {
   });
 
   window.addEventListener("resize", syncBottomOffset);
+
+  /* Mostrar/ocultar y limpiar buscadores con la X personalizada */
+  document.querySelectorAll(".search-clear-btn").forEach((btn) => {
+    const input = document.getElementById(btn.dataset.clearInput);
+    if (!input) return;
+
+    const toggleClear = () => {
+      btn.hidden = input.value.length === 0;
+    };
+
+    input.addEventListener("input", toggleClear);
+    btn.addEventListener("click", () => {
+      input.value = "";
+      toggleClear();
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    });
+
+    toggleClear();
+  });
 }
 
 bindEvents();

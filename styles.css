@@ -181,15 +181,25 @@ body {
 }
 
 /* Barra de búsqueda */
+/* Barra de búsqueda en 2 columnas: input + botón X al alto de la fila */
+/* Oculta la X nativa del navegador en inputs de búsqueda */
+.search-strip__input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
 .search-strip {
   width: 100%;
+  display: flex;
+  align-items: stretch;
   background-color: var(--bg-row-alt);
   border-bottom: 1px solid var(--border-line);
-  padding: 6px 12px;
+  padding: 0;
 }
 
 .search-strip__input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   border: 0;
   background: transparent;
   color: var(--ink-primary);
@@ -197,7 +207,25 @@ body {
   font-size: 1.05rem;
   font-weight: 400;
   outline: none;
-  padding: 2px 0;
+  padding: 6px 12px;
+}
+
+.search-clear-btn {
+  width: 35px;
+  border: 0;
+  border-left: 1px solid var(--border-line);
+  background: transparent;
+  color: var(--ink-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.search-clear-btn[hidden] {
+  display: none;
 }
 
 .search-strip__input::placeholder {
