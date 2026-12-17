@@ -1,4 +1,4 @@
-const STORAGE_KEY = "listas_app_state_v3";
+const STORAGE_KEY = "listas_app_replant_v1";
 
 const ICONS = {
   arrowRight: "icons/arrow-right.svg",
@@ -12,76 +12,63 @@ const ICONS = {
 const DEFAULT_STATE = {
   currentView: "home",
   selectedListId: null,
-  searchQuery: "",
-  sortBy: "az",
-  productSearchQuery: "",
-  productSortBy: "az",
+  activeFilterText: "",
+  listasSearch: "",
+  listasSortField: "name",
+  listasSortAsc: true,
+  detalleSearch: "",
+  detalleSortField: "product",
+  detalleSortAsc: true,
+  productosSearch: "",
+  productosSortAsc: true,
+  clientesSearch: "",
+  clientesSortAsc: true,
+  clients: [
+    { id: "cli-1", name: "Arturo" },
+    { id: "cli-2", name: "Martín" },
+    { id: "cli-3", name: "Paola" }
+  ],
   catalog: [
-    { id: "cat-1", name: "Huevos" },
-    { id: "cat-2", name: "Pan" },
-    { id: "cat-3", name: "Chorizo" },
-    { id: "cat-4", name: "Queso" },
-    { id: "cat-5", name: "Leche" },
-    { id: "cat-6", name: "Café" },
-    { id: "cat-7", name: "Plátanos" },
-    { id: "cat-8", name: "Hojas de maíz" },
-    { id: "cat-9", name: "Masa" },
-    { id: "cat-10", name: "Refrescos" },
-    { id: "cat-11", name: "Hielo" }
+    { id: "prod-1", name: "Huevos" },
+    { id: "prod-2", name: "Pan" },
+    { id: "prod-3", name: "Chorizo" },
+    { id: "prod-4", name: "Queso" },
+    { id: "prod-5", name: "Café" },
+    { id: "prod-6", name: "Plátanos" },
+    { id: "prod-7", name: "Tortillas" }
   ],
   lists: [
     {
-      id: "lista-despensa",
+      id: "list-1",
       name: "Despensa",
-      createdAt: "2026-10-05T10:00:00.000Z",
-      displayDate: "05 / 10 / 2026",
+      date: "30 / 10 / 2026",
+      createdAt: "2026-10-30T12:00:00.000Z",
       items: [
-        { id: "p-1", name: "Huevos", checked: false },
-        { id: "p-2", name: "Pan", checked: true },
-        { id: "p-3", name: "Chorizo", checked: false },
-        { id: "p-4", name: "Queso", checked: false },
-        { id: "p-5", name: "Leche", checked: false },
-        { id: "p-6", name: "Café", checked: false },
-        { id: "p-7", name: "Plátanos", checked: false }
+        { id: "item-1", product: "Huevos", forWho: "Martín", qty: 1, checked: false },
+        { id: "item-2", product: "Pan", forWho: "Martín", qty: 1, checked: true },
+        { id: "item-3", product: "Chorizo", forWho: "Martín", qty: 1, checked: false },
+        { id: "item-4", product: "Queso", forWho: "Martín", qty: 1, checked: false },
+        { id: "item-5", product: "Café", forWho: "Martín", qty: 1, checked: false },
+        { id: "item-6", product: "Café", forWho: "Paola", qty: 2, checked: true },
+        { id: "item-7", product: "Plátanos", forWho: "Paola", qty: 1, checked: false }
       ]
     },
     {
-      id: "lista-tamales",
+      id: "list-2",
       name: "Tamales posada",
-      createdAt: "2026-11-06T10:00:00.000Z",
-      displayDate: "06 / 11 / 2026",
-      items: [
-        { id: "p-8", name: "Hojas de maíz", checked: false },
-        { id: "p-9", name: "Masa", checked: false }
-      ]
+      date: "08 / 11 / 2026",
+      createdAt: "2026-11-08T12:00:00.000Z",
+      items: []
     },
     {
-      id: "lista-fiesta",
+      id: "list-3",
       name: "Fiesta tío Rodrigo",
-      createdAt: "2026-11-23T10:00:00.000Z",
-      displayDate: "23 / 11 / 2026",
-      items: [
-        { id: "p-10", name: "Refrescos", checked: false },
-        { id: "p-11", name: "Hielo", checked: false }
-      ]
+      date: "28 / 11 / 2026",
+      createdAt: "2026-11-28T12:00:00.000Z",
+      items: []
     }
   ]
 };
-
-function normalizeCatalog(rawCatalog) {
-  if (!Array.isArray(rawCatalog)) return structuredClone(DEFAULT_STATE.catalog);
-  return rawCatalog
-    .map((entry, idx) => {
-      if (typeof entry === "string") {
-        return { id: `cat-migrated-${idx}`, name: entry };
-      }
-      if (entry && typeof entry.name === "string") {
-        return { id: entry.id || `cat-${idx}`, name: entry.name };
-      }
-      return null;
-    })
-    .filter(Boolean);
-}
 
 function loadState() {
   try {
@@ -91,8 +78,9 @@ function loadState() {
     return {
       ...structuredClone(DEFAULT_STATE),
       ...parsed,
-      lists: Array.isArray(parsed.lists) ? parsed.lists : structuredClone(DEFAULT_STATE.lists),
-      catalog: normalizeCatalog(parsed.catalog)
+      clients: Array.isArray(parsed.clients) ? parsed.clients : structuredClone(DEFAULT_STATE.clients),
+      catalog: Array.isArray(parsed.catalog) ? parsed.catalog : structuredClone(DEFAULT_STATE.catalog),
+      lists: Array.isArray(parsed.lists) ? parsed.lists : structuredClone(DEFAULT_STATE.lists)
     };
   } catch {
     return structuredClone(DEFAULT_STATE);
@@ -100,251 +88,220 @@ function loadState() {
 }
 
 let state = loadState();
-let modalCallback = null;
-let confirmCallback = null;
+let formModalSubmitHandler = null;
+let confirmActionHandler = null;
+let pickedProductIdInModal = null;
+let pickedClientNameInModal = "";
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
-function formatDateDDMMYYYY(date = new Date()) {
-  const dd = String(date.getDate()).padStart(2, "0");
-  const mm = String(date.getMonth() + 1).padStart(2, "0");
-  const yyyy = date.getFullYear();
-  return `${dd} / ${mm} / ${yyyy}`;
-}
-
-function uid(prefix = "id") {
+function uid(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/* Navegación entre vistas */
-function navigateTo(viewName, listId = null) {
-  state.currentView = viewName;
-  if (listId !== null) {
-    state.selectedListId = listId;
+function formatDate(d = new Date()) {
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd} / ${mm} / ${yyyy}`;
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function syncBottomOffset() {
+  const bar = document.querySelector(".view.is-active .bottom-cta-wrap");
+  if (!bar) return;
+  const h = Math.ceil(bar.getBoundingClientRect().height);
+  if (h > 0) {
+    document.documentElement.style.setProperty("--bottom-bar-offset", `${h}px`);
   }
-  closeAllFilterMenus();
-  closePicker();
+}
+
+function navigateTo(view, listId = null) {
+  state.currentView = view;
+  if (listId !== null) state.selectedListId = listId;
+  if (view !== "detalleLista") state.activeFilterText = "";
   saveState();
   render();
 }
 
-/* Modal de texto */
-function openModal({ title, label, placeholder = "", value = "", submitText = "Guardar", onSubmit }) {
-  const backdrop = document.getElementById("modal-backdrop");
-  const titleEl = document.getElementById("modal-title");
-  const labelEl = document.getElementById("modal-label");
-  const inputEl = document.getElementById("modal-input");
-  const submitBtn = document.getElementById("modal-submit");
+/* Modal formulario simple */
+function openFormModal({ title, placeholder, submitText, value = "", onSubmit }) {
+  const backdrop = document.getElementById("form-modal-backdrop");
+  const titleEl = document.getElementById("form-modal-title");
+  const inputEl = document.getElementById("form-modal-input");
+  const submitEl = document.getElementById("form-modal-submit");
 
   titleEl.textContent = title;
-  labelEl.textContent = label;
   inputEl.placeholder = placeholder;
   inputEl.value = value;
-  submitBtn.textContent = submitText;
-  modalCallback = onSubmit;
+  submitEl.textContent = submitText;
+  formModalSubmitHandler = onSubmit;
 
   backdrop.hidden = false;
   setTimeout(() => inputEl.focus(), 20);
 }
 
-function closeModal() {
-  document.getElementById("modal-backdrop").hidden = true;
-  modalCallback = null;
+function closeFormModal() {
+  document.getElementById("form-modal-backdrop").hidden = true;
+  formModalSubmitHandler = null;
 }
 
-/* Modal de confirmación */
-function openConfirm({ title, cancelText = "No borrar", acceptText = "Borrar", onConfirm }) {
-  const backdrop = document.getElementById("confirm-backdrop");
-  const titleEl = document.getElementById("confirm-title");
-  const cancelBtn = document.getElementById("confirm-cancel");
-  const acceptBtn = document.getElementById("confirm-accept");
-
-  titleEl.textContent = title;
-  cancelBtn.textContent = cancelText;
-  acceptBtn.textContent = acceptText;
-  confirmCallback = onConfirm;
-
-  backdrop.hidden = false;
+/* Modal confirmación */
+function openConfirmModal(title, onConfirm) {
+  document.getElementById("confirm-title").textContent = title;
+  confirmActionHandler = onConfirm;
+  document.getElementById("confirm-backdrop").hidden = false;
 }
 
-function closeConfirm() {
+function closeConfirmModal() {
   document.getElementById("confirm-backdrop").hidden = true;
-  confirmCallback = null;
+  confirmActionHandler = null;
 }
 
-/* Selector de productos creados en PRODUCTOS */
-function openProductPicker() {
+/* Modal agregar producto a lista */
+function openAddItemModal() {
   const list = state.lists.find((l) => l.id === state.selectedListId);
   if (!list) return;
 
-  const backdrop = document.getElementById("picker-backdrop");
-  const searchEl = document.getElementById("picker-search");
+  pickedProductIdInModal = state.catalog[0] ? state.catalog[0].id : null;
+  pickedClientNameInModal = "";
+
+  const labelEl = document.getElementById("client-select-label");
+  labelEl.textContent = "¿Para quién es?";
+  const menuEl = document.getElementById("client-select-menu");
+  menuEl.hidden = true;
+  document.getElementById("client-select-trigger").setAttribute("aria-expanded", "false");
+
+  const searchEl = document.getElementById("add-item-search");
   searchEl.value = "";
-  backdrop.hidden = false;
-  renderPickerList("");
+
+  renderClientSelectMenu();
+  renderPickerProducts("");
+  document.getElementById("add-item-backdrop").hidden = false;
   setTimeout(() => searchEl.focus(), 20);
 }
 
-function closePicker() {
-  const backdrop = document.getElementById("picker-backdrop");
-  if (backdrop) backdrop.hidden = true;
+function closeAddItemModal() {
+  document.getElementById("add-item-backdrop").hidden = true;
 }
 
-function renderPickerList(query = "") {
-  const list = state.lists.find((l) => l.id === state.selectedListId);
-  const pickerListEl = document.getElementById("picker-list");
-  if (!list || !pickerListEl) return;
+function renderClientSelectMenu() {
+  const menuEl = document.getElementById("client-select-menu");
+  if (!menuEl) return;
 
-  const q = query.trim().toLowerCase();
-  const existingNames = new Set(list.items.map((item) => item.name.trim().toLowerCase()));
-
-  const sortedCatalog = [...state.catalog]
-    .filter((prod) => prod.name.toLowerCase().includes(q))
-    .sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
-
-  if (!state.catalog.length) {
-    pickerListEl.innerHTML = `
-      <div class="picker-empty">
-        <div>Aún no has creado productos en la sección Productos.</div>
-        <button type="button" class="picker-link-btn" id="picker-go-productos">Ir a Productos</button>
-      </div>
-    `;
+  if (!state.clients.length) {
+    menuEl.innerHTML = `<li><div class="empty-row">Sin clientes creados</div></li>`;
     return;
   }
 
-  if (!sortedCatalog.length) {
-    pickerListEl.innerHTML = `<div class="picker-empty">No hay productos que coincidan con "${escapeHtml(query)}".</div>`;
-    return;
-  }
-
-  pickerListEl.innerHTML = sortedCatalog
-    .map((prod) => {
-      const alreadyInList = existingNames.has(prod.name.trim().toLowerCase());
-      return `
+  menuEl.innerHTML = state.clients
+    .map(
+      (c) => `
+      <li>
         <button
           type="button"
-          class="picker-row"
-          data-pick-product-id="${prod.id}"
-          ${alreadyInList ? "disabled" : ""}
+          class="client-select-option ${pickedClientNameInModal === c.name ? "is-selected" : ""}"
+          data-pick-client="${escapeHtml(c.name)}"
         >
-          <span>${escapeHtml(prod.name)}</span>
-          <span class="picker-status">${alreadyInList ? "Ya en la lista" : "+"}</span>
+          ${escapeHtml(c.name)}
         </button>
-      `;
-    })
+      </li>
+    `
+    )
     .join("");
 }
 
-/* Menús de filtros */
-function closeAllFilterMenus() {
-  document.querySelectorAll(".filter-dropdown").forEach((dropdown) => {
-    dropdown.classList.remove("is-open");
-    const trigger = dropdown.querySelector(".filter-trigger");
-    trigger?.setAttribute("aria-expanded", "false");
-  });
+function renderPickerProducts(query) {
+  const listEl = document.getElementById("picker-products-list");
+  if (!listEl) return;
+
+  const q = query.trim().toLowerCase();
+  const filtered = state.catalog.filter((p) => p.name.toLowerCase().includes(q));
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="empty-row">No hay productos que coincidan</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered
+    .map(
+      (p) => `
+      <button
+        type="button"
+        class="picker-prod-row ${pickedProductIdInModal === p.id ? "is-picked" : ""}"
+        data-pick-prod="${p.id}"
+      >
+        <span>${escapeHtml(p.name)}</span>
+        <span class="picker-prod-plus">+</span>
+      </button>
+    `
+    )
+    .join("");
 }
 
-function getFilteredAndSortedLists() {
-  const q = state.searchQuery.trim().toLowerCase();
-  const filtered = state.lists.filter((list) =>
-    list.name.toLowerCase().includes(q)
-  );
-
-  return filtered.sort((a, b) => {
-    switch (state.sortBy) {
-      case "za":
-        return b.name.localeCompare(a.name, "es", { sensitivity: "base" });
-      case "newest":
-        return new Date(b.createdAt) - new Date(a.createdAt);
-      case "oldest":
-        return new Date(a.createdAt) - new Date(b.createdAt);
-      case "az":
-      default:
-        return a.name.localeCompare(b.name, "es", { sensitivity: "base" });
-    }
-  });
-}
-
-function getFilteredAndSortedProducts() {
-  const q = state.productSearchQuery.trim().toLowerCase();
-  const filtered = state.catalog.filter((prod) =>
-    prod.name.toLowerCase().includes(q)
-  );
-
-  return filtered.sort((a, b) => {
-    if (state.productSortBy === "za") {
-      return b.name.localeCompare(a.name, "es", { sensitivity: "base" });
-    }
-    return a.name.localeCompare(b.name, "es", { sensitivity: "base" });
-  });
-}
-
-/* Renderizado */
-function renderViewsVisibility() {
+/* Renderizado de vistas */
+function renderViews() {
   const map = {
     home: "view-home",
     misListas: "view-mis-listas",
     detalleLista: "view-detalle-lista",
-    productos: "view-productos"
+    productos: "view-productos",
+    clientes: "view-clientes"
   };
-
-  Object.entries(map).forEach(([key, id]) => {
+  Object.entries(map).forEach(([k, id]) => {
     const el = document.getElementById(id);
-    if (el) {
-      el.classList.toggle("is-active", state.currentView === key);
-    }
+    if (el) el.classList.toggle("is-active", state.currentView === k);
   });
-}
-
-function syncStickyOffsets() {
-  const activeHeader = document.querySelector(".view.is-active .screen-header");
-  if (activeHeader) {
-    const headerHeight = Math.round(activeHeader.getBoundingClientRect().height);
-    if (headerHeight > 0) {
-      document.documentElement.style.setProperty("--header-height", `${headerHeight}px`);
-    }
-  }
-
-  const activeBottomBar = document.querySelector(".view.is-active .bottom-cta-wrap");
-  if (activeBottomBar) {
-    const bottomHeight = Math.ceil(activeBottomBar.getBoundingClientRect().height);
-    if (bottomHeight > 0) {
-      document.documentElement.style.setProperty("--bottom-bar-offset", `${bottomHeight}px`);
-    }
-  }
 }
 
 function renderMisListas() {
   const container = document.getElementById("listas-container");
-  const searchInput = document.getElementById("search-listas");
-  if (searchInput && searchInput.value !== state.searchQuery) {
-    searchInput.value = state.searchQuery;
-  }
+  const searchEl = document.getElementById("search-listas");
+  if (searchEl && searchEl.value !== state.listasSearch) searchEl.value = state.listasSearch;
 
-  document.querySelectorAll('.filter-option[data-menu="listas"]').forEach((btn) => {
-    btn.classList.toggle("is-selected", btn.dataset.sort === state.sortBy);
-  });
+  const q = state.listasSearch.trim().toLowerCase();
+  const rows = state.lists
+    .filter((l) => l.name.toLowerCase().includes(q) || l.date.toLowerCase().includes(q))
+    .sort((a, b) => {
+      if (state.listasSortField === "date") {
+        const diff = new Date(a.createdAt) - new Date(b.createdAt);
+        return state.listasSortAsc ? diff : -diff;
+      }
+      const cmp = a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+      return state.listasSortAsc ? cmp : -cmp;
+    });
 
-  const lists = getFilteredAndSortedLists();
-  if (lists.length === 0) {
-    container.innerHTML = `<div class="empty-state">No hay listas que coincidan.</div>`;
+  document.getElementById("sort-listas-name-dir").textContent =
+    state.listasSortField === "name" && !state.listasSortAsc ? "↓" : "↑";
+  document.getElementById("sort-listas-date-dir").textContent =
+    state.listasSortField === "date" && !state.listasSortAsc ? "↓" : "↑";
+
+  if (!rows.length) {
+    container.innerHTML = `<div class="empty-row">No hay listas</div>`;
     return;
   }
 
-  container.innerHTML = lists
+  container.innerHTML = rows
     .map(
-      (list) => `
-      <button type="button" class="list-item list-item--clickable" data-list-id="${list.id}">
-        <span class="list-item__name">${escapeHtml(list.name)}</span>
-        <span class="list-item__meta">
-          <span class="list-item__date">${escapeHtml(list.displayDate)}</span>
-          <span class="circle-icon circle-icon--sm" aria-hidden="true">
-            <img src="${ICONS.arrowRight}" alt="" class="icon-svg icon-svg--sm" />
-          </span>
+      (l) => `
+      <div class="data-row data-row--listas" data-open-list="${l.id}">
+        <div class="data-cell">
+          <span class="data-cell-text">${escapeHtml(l.name)}</span>
+        </div>
+        <div class="data-cell-date">${escapeHtml(l.date)}</div>
+        <span class="row-action-btn" aria-hidden="true">
+          <img src="${ICONS.arrowRight}" alt="" class="icon-svg icon-svg--xs" />
         </span>
-      </button>
+      </div>
     `
     )
     .join("");
@@ -358,37 +315,70 @@ function renderDetalleLista() {
   }
 
   document.getElementById("detalle-titulo").textContent = list.name;
-  const container = document.getElementById("detalle-items-container");
+  const searchEl = document.getElementById("search-detalle");
+  if (searchEl && searchEl.value !== state.detalleSearch) searchEl.value = state.detalleSearch;
 
-  if (!list.items.length) {
-    container.innerHTML = `<div class="empty-state">Esta lista aún no tiene productos.</div>`;
+  document.getElementById("sort-detalle-prod-dir").textContent =
+    state.detalleSortField === "product" && !state.detalleSortAsc ? "↓" : "↑";
+  document.getElementById("sort-detalle-para-dir").textContent =
+    state.detalleSortField === "forWho" && !state.detalleSortAsc ? "↓" : "↑";
+
+  const q = state.detalleSearch.trim().toLowerCase();
+  const filterVal = state.activeFilterText.trim().toLowerCase();
+
+  const items = list.items
+    .filter((it) => {
+      const matchSearch =
+        !q ||
+        it.product.toLowerCase().includes(q) ||
+        it.forWho.toLowerCase().includes(q);
+      const matchChip =
+        !filterVal ||
+        it.product.toLowerCase() === filterVal ||
+        it.forWho.toLowerCase() === filterVal;
+      return matchSearch && matchChip;
+    })
+    .sort((a, b) => {
+      const field = state.detalleSortField === "forWho" ? "forWho" : "product";
+      const cmp = a[field].localeCompare(b[field], "es", { sensitivity: "base" });
+      return state.detalleSortAsc ? cmp : -cmp;
+    });
+
+  const container = document.getElementById("detalle-items-container");
+  if (!items.length) {
+    container.innerHTML = `<div class="empty-row">Sin productos en esta lista</div>`;
     return;
   }
 
-  container.innerHTML = list.items
+  container.innerHTML = items
     .map(
-      (item) => `
-      <div class="list-item" data-item-id="${item.id}">
-        <span class="list-item__name product-name ${item.checked ? "is-checked" : ""}">
-          ${escapeHtml(item.name)}
-        </span>
-        <div class="list-item__controls">
-          <button
-            type="button"
-            class="circle-btn circle-btn--row-danger"
-            data-delete-list-item="${item.id}"
-            aria-label="Borrar ${escapeHtml(item.name)} de la lista"
-          >
+      (it) => `
+      <div class="data-row data-row--detalle" data-item-id="${it.id}">
+        <div class="data-cell">
+          <span class="data-cell-text ${it.checked ? "is-checked" : ""}" data-filter-value="${escapeHtml(it.product)}">
+            ${escapeHtml(it.product)}
+          </span>
+        </div>
+        <div class="data-cell">
+          <span class="data-cell-text ${it.checked ? "is-checked" : ""}" data-filter-value="${escapeHtml(it.forWho)}">
+            ${escapeHtml(it.forWho)}
+          </span>
+        </div>
+        <div class="detail-controls-grid">
+          <button type="button" class="ctrl-cell" data-qty-dec="${it.id}" aria-label="Restar cantidad">−</button>
+          <span class="ctrl-cell ctrl-cell--static">${it.qty}</span>
+          <button type="button" class="ctrl-cell" data-qty-inc="${it.id}" aria-label="Sumar cantidad">+</button>
+          <button type="button" class="ctrl-cell" data-delete-item="${it.id}" aria-label="Borrar producto">
             <img src="${ICONS.trash}" alt="" class="icon-svg icon-svg--xs" />
           </button>
           <button
             type="button"
-            class="check-toggle ${item.checked ? "is-checked" : ""}"
-            data-toggle-item="${item.id}"
-            aria-label="${item.checked ? "Desmarcar" : "Marcar"} ${escapeHtml(item.name)}"
-            aria-pressed="${item.checked}"
+            class="ctrl-cell ctrl-cell--check ${it.checked ? "is-checked" : ""}"
+            data-toggle-check="${it.id}"
+            aria-label="Marcar producto"
+            aria-pressed="${it.checked}"
           >
-            ${item.checked ? `<img src="${ICONS.check}" alt="" class="icon-svg icon-svg--check" />` : ""}
+            ${it.checked ? `<img src="${ICONS.check}" alt="" class="icon-svg icon-svg--check" />` : ""}
           </button>
         </div>
       </div>
@@ -399,32 +389,32 @@ function renderDetalleLista() {
 
 function renderProductos() {
   const container = document.getElementById("productos-container");
-  const searchInput = document.getElementById("search-productos");
-  if (searchInput && searchInput.value !== state.productSearchQuery) {
-    searchInput.value = state.productSearchQuery;
-  }
+  const searchEl = document.getElementById("search-productos");
+  if (searchEl && searchEl.value !== state.productosSearch) searchEl.value = state.productosSearch;
 
-  document.querySelectorAll('.filter-option[data-menu="productos"]').forEach((btn) => {
-    btn.classList.toggle("is-selected", btn.dataset.sort === state.productSortBy);
-  });
+  document.getElementById("sort-productos-dir").textContent = state.productosSortAsc ? "↑" : "↓";
 
-  const products = getFilteredAndSortedProducts();
-  if (!products.length) {
-    container.innerHTML = `<div class="empty-state">No hay productos que coincidan.</div>`;
+  const q = state.productosSearch.trim().toLowerCase();
+  const rows = state.catalog
+    .filter((p) => p.name.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const cmp = a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+      return state.productosSortAsc ? cmp : -cmp;
+    });
+
+  if (!rows.length) {
+    container.innerHTML = `<div class="empty-row">No hay productos</div>`;
     return;
   }
 
-  container.innerHTML = products
+  container.innerHTML = rows
     .map(
-      (prod) => `
-      <div class="list-item" data-product-id="${prod.id}">
-        <span class="list-item__name">${escapeHtml(prod.name)}</span>
-        <button
-          type="button"
-          class="circle-btn circle-btn--row-danger"
-          data-delete-product="${prod.id}"
-          aria-label="Borrar ${escapeHtml(prod.name)}"
-        >
+      (p) => `
+      <div class="data-row data-row--simple">
+        <div class="data-cell">
+          <span class="data-cell-text">${escapeHtml(p.name)}</span>
+        </div>
+        <button type="button" class="row-action-btn" data-delete-catalog-prod="${p.id}" aria-label="Borrar ${escapeHtml(p.name)}">
           <img src="${ICONS.trash}" alt="" class="icon-svg icon-svg--xs" />
         </button>
       </div>
@@ -433,110 +423,157 @@ function renderProductos() {
     .join("");
 }
 
-function escapeHtml(str) {
-  return String(str)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;");
+function renderClientes() {
+  const container = document.getElementById("clientes-container");
+  const searchEl = document.getElementById("search-clientes");
+  if (searchEl && searchEl.value !== state.clientesSearch) searchEl.value = state.clientesSearch;
+
+  document.getElementById("sort-clientes-dir").textContent = state.clientesSortAsc ? "↑" : "↓";
+
+  const q = state.clientesSearch.trim().toLowerCase();
+  const rows = state.clients
+    .filter((c) => c.name.toLowerCase().includes(q))
+    .sort((a, b) => {
+      const cmp = a.name.localeCompare(b.name, "es", { sensitivity: "base" });
+      return state.clientesSortAsc ? cmp : -cmp;
+    });
+
+  if (!rows.length) {
+    container.innerHTML = `<div class="empty-row">No hay clientes</div>`;
+    return;
+  }
+
+  container.innerHTML = rows
+    .map(
+      (c) => `
+      <div class="data-row data-row--simple">
+        <div class="data-cell">
+          <span class="data-cell-text">${escapeHtml(c.name)}</span>
+        </div>
+        <button type="button" class="row-action-btn" data-delete-client="${c.id}" aria-label="Borrar ${escapeHtml(c.name)}">
+          <img src="${ICONS.trash}" alt="" class="icon-svg icon-svg--xs" />
+        </button>
+      </div>
+    `
+    )
+    .join("");
 }
 
 function render() {
-  renderViewsVisibility();
+  renderViews();
   if (state.currentView === "misListas") renderMisListas();
   if (state.currentView === "detalleLista") renderDetalleLista();
   if (state.currentView === "productos") renderProductos();
-  requestAnimationFrame(syncStickyOffsets);
+  if (state.currentView === "clientes") renderClientes();
+  requestAnimationFrame(syncBottomOffset);
 }
 
 /* Eventos */
 function bindEvents() {
   document.getElementById("go-mis-listas")?.addEventListener("click", () => navigateTo("misListas"));
   document.getElementById("go-productos")?.addEventListener("click", () => navigateTo("productos"));
-  document.getElementById("back-to-home")?.addEventListener("click", () => navigateTo("home"));
+  document.getElementById("go-clientes")?.addEventListener("click", () => navigateTo("clientes"));
+
+  document.getElementById("back-from-listas")?.addEventListener("click", () => navigateTo("home"));
   document.getElementById("back-from-productos")?.addEventListener("click", () => navigateTo("home"));
+  document.getElementById("back-from-clientes")?.addEventListener("click", () => navigateTo("home"));
   document.getElementById("back-to-mis-listas")?.addEventListener("click", () => navigateTo("misListas"));
 
-  /* Búsqueda y filtro en Mis listas */
+  /* Búsquedas */
   document.getElementById("search-listas")?.addEventListener("input", (e) => {
-    state.searchQuery = e.target.value;
+    state.listasSearch = e.target.value;
     renderMisListas();
   });
 
-  const dropdownListas = document.getElementById("filter-dropdown-listas");
-  const triggerListas = document.getElementById("filter-trigger-listas");
-
-  triggerListas?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willOpen = !dropdownListas?.classList.contains("is-open");
-    closeAllFilterMenus();
-    dropdownListas?.classList.toggle("is-open", willOpen);
-    triggerListas.setAttribute("aria-expanded", String(willOpen));
+  document.getElementById("search-detalle")?.addEventListener("input", (e) => {
+    state.detalleSearch = e.target.value;
+    renderDetalleLista();
   });
 
-  /* Búsqueda y filtro en Productos */
   document.getElementById("search-productos")?.addEventListener("input", (e) => {
-    state.productSearchQuery = e.target.value;
+    state.productosSearch = e.target.value;
     renderProductos();
   });
 
-  const dropdownProductos = document.getElementById("filter-dropdown-productos");
-  const triggerProductos = document.getElementById("filter-trigger-productos");
-
-  triggerProductos?.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const willOpen = !dropdownProductos?.classList.contains("is-open");
-    closeAllFilterMenus();
-    dropdownProductos?.classList.toggle("is-open", willOpen);
-    triggerProductos.setAttribute("aria-expanded", String(willOpen));
+  document.getElementById("search-clientes")?.addEventListener("input", (e) => {
+    state.clientesSearch = e.target.value;
+    renderClientes();
   });
 
-  document.querySelectorAll(".filter-option").forEach((option) => {
-    option.addEventListener("click", () => {
-      const menuType = option.dataset.menu;
-      const sortVal = option.dataset.sort;
-      if (menuType === "listas") {
-        state.sortBy = sortVal;
-        saveState();
-        closeAllFilterMenus();
-        renderMisListas();
-      } else if (menuType === "productos") {
-        state.productSortBy = sortVal;
-        saveState();
-        closeAllFilterMenus();
-        renderProductos();
-      }
-    });
-  });
-
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".filter-dropdown")) {
-      closeAllFilterMenus();
+  /* Ordenamiento */
+  const toggleListasSort = (field) => {
+    if (state.listasSortField === field) {
+      state.listasSortAsc = !state.listasSortAsc;
+    } else {
+      state.listasSortField = field;
+      state.listasSortAsc = true;
     }
+    saveState();
+    renderMisListas();
+  };
+
+  document.getElementById("sort-listas-name-dir")?.addEventListener("click", () => toggleListasSort("name"));
+  document.getElementById("sort-listas-name")?.addEventListener("click", () => toggleListasSort("name"));
+  document.getElementById("sort-listas-date-dir")?.addEventListener("click", () => toggleListasSort("date"));
+  document.getElementById("sort-listas-date")?.addEventListener("click", () => toggleListasSort("date"));
+
+  const toggleDetalleSort = (field) => {
+    if (state.detalleSortField === field) {
+      state.detalleSortAsc = !state.detalleSortAsc;
+    } else {
+      state.detalleSortField = field;
+      state.detalleSortAsc = true;
+    }
+    saveState();
+    renderDetalleLista();
+  };
+
+  document.getElementById("sort-detalle-prod-dir")?.addEventListener("click", () => toggleDetalleSort("product"));
+  document.getElementById("sort-detalle-prod")?.addEventListener("click", () => toggleDetalleSort("product"));
+  document.getElementById("sort-detalle-para-dir")?.addEventListener("click", () => toggleDetalleSort("forWho"));
+  document.getElementById("sort-detalle-para")?.addEventListener("click", () => toggleDetalleSort("forWho"));
+
+  document.getElementById("sort-productos-dir")?.addEventListener("click", () => {
+    state.productosSortAsc = !state.productosSortAsc;
+    saveState();
+    renderProductos();
+  });
+  document.getElementById("sort-productos-label")?.addEventListener("click", () => {
+    state.productosSortAsc = !state.productosSortAsc;
+    saveState();
+    renderProductos();
   });
 
-  /* Abrir detalle de lista */
+  document.getElementById("sort-clientes-dir")?.addEventListener("click", () => {
+    state.clientesSortAsc = !state.clientesSortAsc;
+    saveState();
+    renderClientes();
+  });
+  document.getElementById("sort-clientes-label")?.addEventListener("click", () => {
+    state.clientesSortAsc = !state.clientesSortAsc;
+    saveState();
+    renderClientes();
+  });
+
+  /* Abrir lista */
   document.getElementById("listas-container")?.addEventListener("click", (e) => {
-    const row = e.target.closest("[data-list-id]");
-    if (row) {
-      navigateTo("detalleLista", row.dataset.listId);
-    }
+    const row = e.target.closest("[data-open-list]");
+    if (row) navigateTo("detalleLista", row.dataset.openList);
   });
 
   /* Nueva lista */
   document.getElementById("btn-nueva-lista")?.addEventListener("click", () => {
-    openModal({
+    openFormModal({
       title: "Nueva lista",
-      label: "Nombre de la lista",
       placeholder: "Ejemplo: Despensa",
       submitText: "Crear",
       onSubmit: (name) => {
         const now = new Date();
         const newList = {
-          id: uid("lista"),
+          id: uid("list"),
           name,
+          date: formatDate(now),
           createdAt: now.toISOString(),
-          displayDate: formatDateDDMMYYYY(now),
           items: []
         };
         state.lists.unshift(newList);
@@ -546,48 +583,12 @@ function bindEvents() {
     });
   });
 
-  /* Check y borrar producto en detalle de lista */
-  document.getElementById("detalle-items-container")?.addEventListener("click", (e) => {
-    const deleteBtn = e.target.closest("[data-delete-list-item]");
-    if (deleteBtn) {
-      const itemId = deleteBtn.dataset.deleteListItem;
-      const list = state.lists.find((l) => l.id === state.selectedListId);
-      if (!list) return;
-      const item = list.items.find((i) => i.id === itemId);
-      if (!item) return;
-
-      openConfirm({
-        title: "¿Quieres borrar este producto?",
-        cancelText: "No borrar",
-        acceptText: "Borrar",
-        onConfirm: () => {
-          list.items = list.items.filter((i) => i.id !== itemId);
-          saveState();
-          renderDetalleLista();
-        }
-      });
-      return;
-    }
-
-    const toggleBtn = e.target.closest("[data-toggle-item]");
-    if (!toggleBtn) return;
-    const itemId = toggleBtn.dataset.toggleItem;
-    const list = state.lists.find((l) => l.id === state.selectedListId);
-    if (!list) return;
-    const item = list.items.find((i) => i.id === itemId);
-    if (!item) return;
-    item.checked = !item.checked;
-    saveState();
-    renderDetalleLista();
-  });
-
   /* Editar y borrar lista */
   document.getElementById("btn-editar-lista")?.addEventListener("click", () => {
     const list = state.lists.find((l) => l.id === state.selectedListId);
     if (!list) return;
-    openModal({
+    openFormModal({
       title: "Editar lista",
-      label: "Nuevo nombre de la lista",
       placeholder: "Ejemplo: Despensa",
       value: list.name,
       submitText: "Guardar",
@@ -602,75 +603,151 @@ function bindEvents() {
   document.getElementById("btn-borrar-lista")?.addEventListener("click", () => {
     const list = state.lists.find((l) => l.id === state.selectedListId);
     if (!list) return;
-    openConfirm({
-      title: "¿Quieres borrar esta lista?",
-      cancelText: "No borrar",
-      acceptText: "Borrar",
-      onConfirm: () => {
-        state.lists = state.lists.filter((l) => l.id !== list.id);
-        state.selectedListId = null;
-        saveState();
-        navigateTo("misListas");
-      }
+    openConfirmModal("¿Quieres borrar esta lista?", () => {
+      state.lists = state.lists.filter((l) => l.id !== list.id);
+      state.selectedListId = null;
+      saveState();
+      navigateTo("misListas");
     });
   });
 
-  /* Agregar producto a la lista SOLO desde los creados en PRODUCTOS */
-  document.getElementById("btn-agrega-productos")?.addEventListener("click", () => {
-    openProductPicker();
-  });
+  /* Acciones en detalle de lista */
+  document.getElementById("detalle-items-container")?.addEventListener("click", (e) => {
+    const list = state.lists.find((l) => l.id === state.selectedListId);
+    if (!list) return;
 
-  document.getElementById("picker-search")?.addEventListener("input", (e) => {
-    renderPickerList(e.target.value);
-  });
-
-  document.getElementById("picker-close")?.addEventListener("click", closePicker);
-  document.getElementById("picker-backdrop")?.addEventListener("click", (e) => {
-    if (e.target.id === "picker-backdrop") closePicker();
-  });
-
-  document.getElementById("picker-list")?.addEventListener("click", (e) => {
-    if (e.target.closest("#picker-go-productos")) {
-      navigateTo("productos");
+    const decBtn = e.target.closest("[data-qty-dec]");
+    if (decBtn) {
+      const item = list.items.find((i) => i.id === decBtn.dataset.qtyDec);
+      if (item && item.qty > 1) {
+        item.qty -= 1;
+        saveState();
+        renderDetalleLista();
+      }
       return;
     }
 
-    const row = e.target.closest("[data-pick-product-id]");
-    if (!row || row.disabled) return;
+    const incBtn = e.target.closest("[data-qty-inc]");
+    if (incBtn) {
+      const item = list.items.find((i) => i.id === incBtn.dataset.qtyInc);
+      if (item) {
+        item.qty += 1;
+        saveState();
+        renderDetalleLista();
+      }
+      return;
+    }
 
-    const prodId = row.dataset.pickProductId;
-    const catalogItem = state.catalog.find((p) => p.id === prodId);
-    const list = state.lists.find((l) => l.id === state.selectedListId);
-    if (!catalogItem || !list) return;
+    const delBtn = e.target.closest("[data-delete-item]");
+    if (delBtn) {
+      const itemId = delBtn.dataset.deleteItem;
+      openConfirmModal("¿Quieres borrar este producto?", () => {
+        list.items = list.items.filter((i) => i.id !== itemId);
+        saveState();
+        renderDetalleLista();
+      });
+      return;
+    }
 
-    const alreadyExists = list.items.some(
-      (i) => i.name.trim().toLowerCase() === catalogItem.name.trim().toLowerCase()
-    );
-    if (alreadyExists) return;
+    const checkBtn = e.target.closest("[data-toggle-check]");
+    if (checkBtn) {
+      const item = list.items.find((i) => i.id === checkBtn.dataset.toggleCheck);
+      if (item) {
+        item.checked = !item.checked;
+        saveState();
+        renderDetalleLista();
+      }
+      return;
+    }
 
-    list.items.push({
-      id: uid("prod"),
-      name: catalogItem.name,
-      checked: false
-    });
-    saveState();
-    closePicker();
+    const filterCell = e.target.closest("[data-filter-value]");
+    if (filterCell) {
+      const val = filterCell.dataset.filterValue;
+      state.activeFilterText = state.activeFilterText === val ? "" : val;
+      renderDetalleLista();
+    }
+  });
+
+  document.getElementById("clear-active-filter")?.addEventListener("click", () => {
+    state.activeFilterText = "";
     renderDetalleLista();
   });
 
-  /* Nuevo producto en catálogo Productos */
+  /* Modal agregar producto a la lista */
+  document.getElementById("btn-agrega-productos")?.addEventListener("click", openAddItemModal);
+  document.getElementById("add-item-close")?.addEventListener("click", closeAddItemModal);
+  document.getElementById("add-item-cancel")?.addEventListener("click", closeAddItemModal);
+  document.getElementById("add-item-backdrop")?.addEventListener("click", (e) => {
+    if (e.target.id === "add-item-backdrop") closeAddItemModal();
+  });
+
+  document.getElementById("client-select-trigger")?.addEventListener("click", () => {
+    const menu = document.getElementById("client-select-menu");
+    const trigger = document.getElementById("client-select-trigger");
+    const willOpen = menu.hidden;
+    menu.hidden = !willOpen;
+    trigger.setAttribute("aria-expanded", String(willOpen));
+  });
+
+  document.getElementById("client-select-menu")?.addEventListener("click", (e) => {
+    const opt = e.target.closest("[data-pick-client]");
+    if (!opt) return;
+    pickedClientNameInModal = opt.dataset.pickClient;
+    document.getElementById("client-select-label").textContent = pickedClientNameInModal;
+    document.getElementById("client-select-menu").hidden = true;
+    document.getElementById("client-select-trigger").setAttribute("aria-expanded", "false");
+    renderClientSelectMenu();
+  });
+
+  document.getElementById("add-item-search")?.addEventListener("input", (e) => {
+    renderPickerProducts(e.target.value);
+  });
+
+  document.getElementById("picker-products-list")?.addEventListener("click", (e) => {
+    const row = e.target.closest("[data-pick-prod]");
+    if (!row) return;
+    pickedProductIdInModal = row.dataset.pickProd;
+    renderPickerProducts(document.getElementById("add-item-search").value);
+  });
+
+  document.getElementById("add-item-confirm")?.addEventListener("click", () => {
+    const list = state.lists.find((l) => l.id === state.selectedListId);
+    const prod = state.catalog.find((p) => p.id === pickedProductIdInModal);
+    if (!list || !prod) return;
+
+    const targetPerson = pickedClientNameInModal || (state.clients[0] ? state.clients[0].name : "General");
+    const existing = list.items.find(
+      (i) =>
+        i.product.toLowerCase() === prod.name.toLowerCase() &&
+        i.forWho.toLowerCase() === targetPerson.toLowerCase()
+    );
+
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      list.items.push({
+        id: uid("item"),
+        product: prod.name,
+        forWho: targetPerson,
+        qty: 1,
+        checked: false
+      });
+    }
+
+    saveState();
+    closeAddItemModal();
+    renderDetalleLista();
+  });
+
+  /* Nuevo y borrar producto en catálogo */
   document.getElementById("btn-nuevo-producto")?.addEventListener("click", () => {
-    openModal({
-      title: "Nuevo producto",
-      label: "Nombre del producto",
+    openFormModal({
+      title: "Agregar nuevo producto",
       placeholder: "Ejemplo: Arroz",
-      submitText: "Crear",
-      onSubmit: (productName) => {
-        const exists = state.catalog.some(
-          (p) => p.name.toLowerCase() === productName.toLowerCase()
-        );
-        if (!exists) {
-          state.catalog.push({ id: uid("cat"), name: productName });
+      submitText: "Agregar",
+      onSubmit: (name) => {
+        if (!state.catalog.some((p) => p.name.toLowerCase() === name.toLowerCase())) {
+          state.catalog.push({ id: uid("prod"), name });
           saveState();
           renderProductos();
         }
@@ -678,55 +755,72 @@ function bindEvents() {
     });
   });
 
-  /* Borrar producto del catálogo con modal de confirmación */
   document.getElementById("productos-container")?.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-delete-product]");
+    const btn = e.target.closest("[data-delete-catalog-prod]");
     if (!btn) return;
-    const prodId = btn.dataset.deleteProduct;
-    const prod = state.catalog.find((p) => p.id === prodId);
-    if (!prod) return;
+    const prodId = btn.dataset.deleteCatalogProd;
+    openConfirmModal("¿Quieres borrar este producto?", () => {
+      state.catalog = state.catalog.filter((p) => p.id !== prodId);
+      saveState();
+      renderProductos();
+    });
+  });
 
-    openConfirm({
-      title: "¿Quieres borrar este producto?",
-      cancelText: "No borrar",
-      acceptText: "Borrar",
-      onConfirm: () => {
-        state.catalog = state.catalog.filter((p) => p.id !== prodId);
-        saveState();
-        renderProductos();
+  /* Nuevo y borrar cliente */
+  document.getElementById("btn-nuevo-cliente")?.addEventListener("click", () => {
+    openFormModal({
+      title: "Agregar nuevo cliente",
+      placeholder: "Ejemplo: Sofía",
+      submitText: "Agregar",
+      onSubmit: (name) => {
+        if (!state.clients.some((c) => c.name.toLowerCase() === name.toLowerCase())) {
+          state.clients.push({ id: uid("cli"), name });
+          saveState();
+          renderClientes();
+        }
       }
     });
   });
 
-  /* Eventos del modal de confirmación */
-  document.getElementById("confirm-cancel")?.addEventListener("click", closeConfirm);
+  document.getElementById("clientes-container")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-delete-client]");
+    if (!btn) return;
+    const cliId = btn.dataset.deleteClient;
+    openConfirmModal("¿Quieres borrar este cliente?", () => {
+      state.clients = state.clients.filter((c) => c.id !== cliId);
+      saveState();
+      renderClientes();
+    });
+  });
+
+  /* Cerrar y enviar modal de formulario */
+  document.getElementById("form-modal-close")?.addEventListener("click", closeFormModal);
+  document.getElementById("form-modal-cancel")?.addEventListener("click", closeFormModal);
+  document.getElementById("form-modal-backdrop")?.addEventListener("click", (e) => {
+    if (e.target.id === "form-modal-backdrop") closeFormModal();
+  });
+  document.getElementById("form-modal-form")?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = document.getElementById("form-modal-input").value.trim();
+    if (!val || typeof formModalSubmitHandler !== "function") return;
+    const fn = formModalSubmitHandler;
+    closeFormModal();
+    fn(val);
+  });
+
+  /* Cerrar y aceptar confirmación */
+  document.getElementById("confirm-cancel")?.addEventListener("click", closeConfirmModal);
   document.getElementById("confirm-backdrop")?.addEventListener("click", (e) => {
-    if (e.target.id === "confirm-backdrop") closeConfirm();
+    if (e.target.id === "confirm-backdrop") closeConfirmModal();
   });
   document.getElementById("confirm-accept")?.addEventListener("click", () => {
-    if (typeof confirmCallback !== "function") return;
-    const cb = confirmCallback;
-    closeConfirm();
-    cb();
+    if (typeof confirmActionHandler !== "function") return;
+    const fn = confirmActionHandler;
+    closeConfirmModal();
+    fn();
   });
 
-  /* Eventos del modal de texto */
-  document.getElementById("modal-cancel")?.addEventListener("click", closeModal);
-  document.getElementById("modal-backdrop")?.addEventListener("click", (e) => {
-    if (e.target.id === "modal-backdrop") closeModal();
-  });
-
-  document.getElementById("modal-form")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const inputEl = document.getElementById("modal-input");
-    const val = inputEl.value.trim();
-    if (!val || typeof modalCallback !== "function") return;
-    const cb = modalCallback;
-    closeModal();
-    cb(val);
-  });
-
-  window.addEventListener("resize", syncStickyOffsets);
+  window.addEventListener("resize", syncBottomOffset);
 }
 
 bindEvents();

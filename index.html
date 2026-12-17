@@ -20,74 +20,57 @@
       <header class="top-nav-stack">
         <button type="button" class="nav-row" id="go-mis-listas">
           <span class="nav-row__title">Mis listas</span>
-          <span class="circle-icon" aria-hidden="true">
+          <span class="row-icon-cell row-icon-cell--lg" aria-hidden="true">
             <img src="icons/arrow-right.svg" alt="" class="icon-svg" />
           </span>
         </button>
         <button type="button" class="nav-row" id="go-productos">
           <span class="nav-row__title">Productos</span>
-          <span class="circle-icon" aria-hidden="true">
+          <span class="row-icon-cell row-icon-cell--lg" aria-hidden="true">
+            <img src="icons/arrow-right.svg" alt="" class="icon-svg" />
+          </span>
+        </button>
+        <button type="button" class="nav-row" id="go-clientes">
+          <span class="nav-row__title">Clientes</span>
+          <span class="row-icon-cell row-icon-cell--lg" aria-hidden="true">
             <img src="icons/arrow-right.svg" alt="" class="icon-svg" />
           </span>
         </button>
       </header>
-      <main class="home-spacer"></main>
     </section>
 
     <!-- MIS LISTAS -->
     <section id="view-mis-listas" class="view" aria-label="Mis listas">
       <header class="screen-header">
         <h1 class="screen-title">Mis listas</h1>
-        <button type="button" class="circle-btn" id="back-to-home" aria-label="Volver al inicio">
-          <img src="icons/arrow-left.svg" alt="" class="icon-svg" />
-        </button>
+        <div class="header-actions">
+          <button type="button" class="header-icon-btn" id="back-from-listas" aria-label="Volver al inicio">
+            <img src="icons/arrow-left.svg" alt="" class="icon-svg" />
+          </button>
+        </div>
       </header>
 
-      <div class="toolbar-row">
-        <div class="search-box">
-          <label for="search-listas" class="sr-only">Buscar listas</label>
-          <input
-            type="search"
-            id="search-listas"
-            class="search-input"
-            placeholder="Buscar"
-            autocomplete="off"
-          />
-        </div>
+      <div class="search-strip">
+        <label for="search-listas" class="sr-only">Buscar listas</label>
+        <input
+          type="search"
+          id="search-listas"
+          class="search-strip__input"
+          placeholder="Buscar"
+          autocomplete="off"
+        />
+      </div>
 
-        <div class="filter-dropdown" id="filter-dropdown-listas">
-          <button
-            type="button"
-            class="filter-trigger"
-            id="filter-trigger-listas"
-            aria-expanded="false"
-            aria-controls="filter-menu-listas"
-          >
-            Filtrar
-          </button>
-          <ul class="filter-menu" id="filter-menu-listas" role="menu">
-            <li role="none">
-              <button type="button" class="filter-option is-selected" data-menu="listas" data-sort="az" role="menuitem">
-                A – Z
-              </button>
-            </li>
-            <li role="none">
-              <button type="button" class="filter-option" data-menu="listas" data-sort="za" role="menuitem">
-                Z – A
-              </button>
-            </li>
-            <li role="none">
-              <button type="button" class="filter-option" data-menu="listas" data-sort="newest" role="menuitem">
-                Más nuevo
-              </button>
-            </li>
-            <li role="none">
-              <button type="button" class="filter-option" data-menu="listas" data-sort="oldest" role="menuitem">
-                Más viejo
-              </button>
-            </li>
-          </ul>
+      <div class="grid-cols-header grid-cols-header--listas">
+        <div class="header-sort-group">
+          <button type="button" class="sort-btn" id="sort-listas-name-dir" aria-label="Cambiar orden de lista">↑</button>
+          <button type="button" class="col-sort-label" id="sort-listas-name">Lista</button>
         </div>
+        <div class="header-sort-group">
+          <button type="button" class="sort-btn" id="sort-listas-date-dir" aria-label="Cambiar orden de fecha">↑</button>
+          <button type="button" class="col-sort-label" id="sort-listas-date">Fecha</button>
+        </div>
+        <span class="col-spacer" aria-hidden="true"></span>
       </div>
 
       <main class="scroll-content has-bottom-cta" id="listas-container"></main>
@@ -95,7 +78,7 @@
       <footer class="bottom-cta-wrap">
         <button type="button" class="bottom-cta" id="btn-nueva-lista">
           <span class="bottom-cta__label">Nueva lista</span>
-          <span class="circle-icon circle-icon--cta" aria-hidden="true">
+          <span class="row-icon-cell row-icon-cell--cta" aria-hidden="true">
             <img src="icons/plus.svg" alt="" class="icon-svg" />
           </span>
         </button>
@@ -109,15 +92,15 @@
         <div class="header-actions">
           <button
             type="button"
-            class="circle-btn circle-btn--danger"
+            class="header-icon-btn"
             id="btn-borrar-lista"
             aria-label="Borrar lista"
           >
-            <img src="icons/trash.svg" alt="" class="icon-svg icon-svg--danger" />
+            <img src="icons/trash.svg" alt="" class="icon-svg" />
           </button>
           <button
             type="button"
-            class="circle-btn"
+            class="header-icon-btn"
             id="btn-editar-lista"
             aria-label="Editar nombre de lista"
           >
@@ -125,7 +108,7 @@
           </button>
           <button
             type="button"
-            class="circle-btn"
+            class="header-icon-btn"
             id="back-to-mis-listas"
             aria-label="Volver a Mis listas"
           >
@@ -134,62 +117,71 @@
         </div>
       </header>
 
+      <div class="search-strip">
+        <label for="search-detalle" class="sr-only">Buscar en la lista</label>
+        <input
+          type="search"
+          id="search-detalle"
+          class="search-strip__input"
+          placeholder="Buscar"
+          autocomplete="off"
+        />
+      </div>
+
+    
+
+      <div class="grid-cols-header grid-cols-header--detalle">
+        <div class="header-sort-group">
+          <button type="button" class="sort-btn" id="sort-detalle-prod-dir" aria-label="Ordenar productos">↑</button>
+          <button type="button" class="col-sort-label" id="sort-detalle-prod">Producto</button>
+        </div>
+        <div class="header-sort-group">
+          <button type="button" class="sort-btn" id="sort-detalle-para-dir" aria-label="Ordenar para quién es">↑</button>
+          <button type="button" class="col-sort-label" id="sort-detalle-para">Para</button>
+        </div>
+        <span class="col-spacer" aria-hidden="true"></span>
+      </div>
+
       <main class="scroll-content has-bottom-cta" id="detalle-items-container"></main>
 
       <footer class="bottom-cta-wrap">
         <button type="button" class="bottom-cta" id="btn-agrega-productos">
           <span class="bottom-cta__label">Agrega productos</span>
-          <span class="circle-icon circle-icon--cta" aria-hidden="true">
+          <span class="row-icon-cell row-icon-cell--cta" aria-hidden="true">
             <img src="icons/plus.svg" alt="" class="icon-svg" />
           </span>
         </button>
       </footer>
     </section>
 
-    <!-- PANTALLA PRODUCTOS -->
+    <!-- PRODUCTOS -->
     <section id="view-productos" class="view" aria-label="Productos">
       <header class="screen-header">
         <h1 class="screen-title">Productos</h1>
-        <button type="button" class="circle-btn" id="back-from-productos" aria-label="Volver al inicio">
-          <img src="icons/arrow-left.svg" alt="" class="icon-svg" />
-        </button>
+        <div class="header-actions">
+          <button type="button" class="header-icon-btn" id="back-from-productos" aria-label="Volver al inicio">
+            <img src="icons/arrow-left.svg" alt="" class="icon-svg" />
+          </button>
+        </div>
       </header>
 
-      <div class="toolbar-row">
-        <div class="search-box">
-          <label for="search-productos" class="sr-only">Buscar productos</label>
-          <input
-            type="search"
-            id="search-productos"
-            class="search-input"
-            placeholder="Buscar"
-            autocomplete="off"
-          />
-        </div>
+      <div class="search-strip">
+        <label for="search-productos" class="sr-only">Buscar productos</label>
+        <input
+          type="search"
+          id="search-productos"
+          class="search-strip__input"
+          placeholder="Buscar"
+          autocomplete="off"
+        />
+      </div>
 
-        <div class="filter-dropdown" id="filter-dropdown-productos">
-          <button
-            type="button"
-            class="filter-trigger"
-            id="filter-trigger-productos"
-            aria-expanded="false"
-            aria-controls="filter-menu-productos"
-          >
-            Filtrar
-          </button>
-          <ul class="filter-menu" id="filter-menu-productos" role="menu">
-            <li role="none">
-              <button type="button" class="filter-option is-selected" data-menu="productos" data-sort="az" role="menuitem">
-                A – Z
-              </button>
-            </li>
-            <li role="none">
-              <button type="button" class="filter-option" data-menu="productos" data-sort="za" role="menuitem">
-                Z – A
-              </button>
-            </li>
-          </ul>
+      <div class="grid-cols-header grid-cols-header--simple">
+        <div class="header-sort-group">
+          <button type="button" class="sort-btn" id="sort-productos-dir" aria-label="Ordenar productos">↑</button>
+          <button type="button" class="col-sort-label" id="sort-productos-label">Producto</button>
         </div>
+        <span class="col-spacer" aria-hidden="true"></span>
       </div>
 
       <main class="scroll-content has-bottom-cta" id="productos-container"></main>
@@ -197,74 +189,133 @@
       <footer class="bottom-cta-wrap">
         <button type="button" class="bottom-cta" id="btn-nuevo-producto">
           <span class="bottom-cta__label">Nuevo producto</span>
-          <span class="circle-icon circle-icon--cta" aria-hidden="true">
+          <span class="row-icon-cell row-icon-cell--cta" aria-hidden="true">
             <img src="icons/plus.svg" alt="" class="icon-svg" />
           </span>
         </button>
       </footer>
     </section>
 
-    <!-- MODAL PARA CREAR / EDITAR TEXTO -->
-    <div class="modal-backdrop" id="modal-backdrop" hidden>
-      <div class="modal-card modal-card--sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-sheet-header">
-          <h2 class="modal-sheet-title" id="modal-title">Nuevo producto</h2>
+    <!-- CLIENTES -->
+    <section id="view-clientes" class="view" aria-label="Clientes">
+      <header class="screen-header">
+        <h1 class="screen-title">Clientes</h1>
+        <div class="header-actions">
+          <button type="button" class="header-icon-btn" id="back-from-clientes" aria-label="Volver al inicio">
+            <img src="icons/arrow-left.svg" alt="" class="icon-svg" />
+          </button>
         </div>
-        <form id="modal-form" class="modal-sheet-form">
-          <div class="modal-sheet-input-wrap">
-            <label for="modal-input" class="sr-only" id="modal-label">Nombre</label>
+      </header>
+
+      <div class="search-strip">
+        <label for="search-clientes" class="sr-only">Buscar clientes</label>
+        <input
+          type="search"
+          id="search-clientes"
+          class="search-strip__input"
+          placeholder="Buscar"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="grid-cols-header grid-cols-header--simple">
+        <div class="header-sort-group">
+          <button type="button" class="sort-btn" id="sort-clientes-dir" aria-label="Ordenar clientes">↑</button>
+          <button type="button" class="col-sort-label" id="sort-clientes-label">Nombre</button>
+        </div>
+        <span class="col-spacer" aria-hidden="true"></span>
+      </div>
+
+      <main class="scroll-content has-bottom-cta" id="clientes-container"></main>
+
+      <footer class="bottom-cta-wrap">
+        <button type="button" class="bottom-cta" id="btn-nuevo-cliente">
+          <span class="bottom-cta__label">Nuevo cliente</span>
+          <span class="row-icon-cell row-icon-cell--cta" aria-hidden="true">
+            <img src="icons/plus.svg" alt="" class="icon-svg" />
+          </span>
+        </button>
+      </footer>
+    </section>
+
+    <!-- MODAL CREAR / EDITAR -->
+    <div class="modal-backdrop" id="form-modal-backdrop" hidden>
+      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
+        <div class="modal-top-bar modal-top-bar--neon">
+          <h2 class="modal-top-title" id="form-modal-title">Agregar nuevo cliente</h2>
+          <button type="button" class="modal-close-btn" id="form-modal-close" aria-label="Cerrar">×</button>
+        </div>
+        <form id="form-modal-form">
+          <div class="modal-input-cell">
+            <label for="form-modal-input" class="sr-only" id="form-modal-label">Nombre</label>
             <input
               type="text"
-              id="modal-input"
-              class="modal-sheet-input"
+              id="form-modal-input"
+              class="modal-text-field"
               placeholder="Ejemplo: Arroz"
               required
               autocomplete="off"
             />
           </div>
-          <div class="modal-sheet-actions">
-            <button type="button" class="modal-sheet-btn modal-sheet-btn--cancel" id="modal-cancel">Cancelar</button>
-            <button type="submit" class="modal-sheet-btn modal-sheet-btn--confirm" id="modal-submit">Crear</button>
+          <div class="modal-two-cols">
+            <button type="button" class="modal-action-btn modal-action-btn--cancel" id="form-modal-cancel">Cancelar</button>
+            <button type="submit" class="modal-action-btn modal-action-btn--neon" id="form-modal-submit">Agregar</button>
           </div>
         </form>
       </div>
     </div>
 
-    <!-- MODAL PARA CONFIRMAR BORRADO -->
-    <div class="modal-backdrop" id="confirm-backdrop" hidden>
-      <div class="modal-card modal-card--sheet" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-        <div class="modal-sheet-header">
-          <h2 class="modal-sheet-title" id="confirm-title">¿Quieres borrar este producto?</h2>
+    <!-- MODAL AGREGAR PRODUCTO A LISTA -->
+    <div class="modal-backdrop" id="add-item-backdrop" hidden>
+      <div class="modal-box modal-box--wide" role="dialog" aria-modal="true" aria-labelledby="add-item-title">
+        <div class="modal-top-bar modal-top-bar--neon">
+          <h2 class="modal-top-title" id="add-item-title">Agregar producto</h2>
+          <button type="button" class="modal-close-btn" id="add-item-close" aria-label="Cerrar">×</button>
         </div>
-        <div class="modal-sheet-actions">
-          <button type="button" class="modal-sheet-btn modal-sheet-btn--cancel" id="confirm-cancel">No borrar</button>
-          <button type="button" class="modal-sheet-btn modal-sheet-btn--danger" id="confirm-accept">Borrar</button>
-        </div>
-      </div>
-    </div>
 
-    <!-- MODAL PARA SELECCIONAR PRODUCTOS DEL CATÁLOGO -->
-    <div class="modal-backdrop" id="picker-backdrop" hidden>
-      <div class="modal-card modal-card--picker" role="dialog" aria-modal="true" aria-labelledby="picker-title">
-        <div class="picker-header">
-          <h2 class="modal-title" id="picker-title">Seleccionar producto</h2>
-          <button type="button" class="circle-btn circle-btn--sm" id="picker-close" aria-label="Cerrar selector">
-            <img src="icons/arrow-left.svg" alt="" class="icon-svg icon-svg--sm" />
+        <div class="client-select-wrap">
+          <button
+            type="button"
+            class="client-select-trigger"
+            id="client-select-trigger"
+            aria-expanded="false"
+          >
+            <span id="client-select-label">¿Para quién es?</span>
+            <span class="client-select-arrow" aria-hidden="true">⌄</span>
           </button>
+          <ul class="client-select-menu" id="client-select-menu" hidden></ul>
         </div>
 
-        <div class="picker-search-wrap">
-          <label for="picker-search" class="sr-only">Buscar en productos</label>
+        <div class="modal-input-cell modal-input-cell--search">
+          <label for="add-item-search" class="sr-only">Buscar producto</label>
           <input
             type="search"
-            id="picker-search"
-            class="modal-input modal-input--compact"
-            placeholder="Buscar producto creado..."
+            id="add-item-search"
+            class="modal-text-field modal-text-field--sm"
+            placeholder="Buscar producto"
             autocomplete="off"
           />
         </div>
 
-        <div class="picker-list" id="picker-list"></div>
+        <div class="picker-products-list" id="picker-products-list"></div>
+
+        <div class="modal-two-cols">
+          <button type="button" class="modal-action-btn modal-action-btn--cancel" id="add-item-cancel">Cancelar</button>
+          <button type="button" class="modal-action-btn modal-action-btn--neon" id="add-item-confirm">Agregar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CONFIRMAR BORRADO -->
+    <div class="modal-backdrop" id="confirm-backdrop" hidden>
+      <div class="modal-box modal-box--confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="confirm-message-cell">
+          <h2 class="confirm-title" id="confirm-title">¿Quieres borrar este producto?</h2>
+        </div>
+        <div class="modal-two-cols">
+          <button type="button" class="modal-action-btn modal-action-btn--cancel" id="confirm-cancel">No, mantenerlo</button>
+          <button type="button" class="modal-action-btn modal-action-btn--danger" id="confirm-accept">Borrar</button>
+        </div>
       </div>
     </div>
 
