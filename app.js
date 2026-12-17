@@ -1,3 +1,25 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getFirestore,
+  doc,
+  onSnapshot,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDZnLfedHVTKid1NXFlch8GYvSiBgqj2Yo",
+  authDomain: "listeria-87d4d.firebaseapp.com",
+  projectId: "listeria-87d4d",
+  storageBucket: "listeria-87d4d.firebasestorage.app",
+  messagingSenderId: "140594427898",
+  appId: "1:140594427898:web:3e84002a8e601870aed643",
+  measurementId: "G-0714GFSNJ9"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const db = getFirestore(firebaseApp);
+const SHARED_DOC_REF = doc(db, "listasApp", "datosCompartidos");
+
 const STORAGE_KEY = "listas_app_replant_v1";
 
 const ICONS = {
@@ -95,6 +117,19 @@ let pickedClientNameInModal = "";
 
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+  setDoc(
+    SHARED_DOC_REF,
+    {
+      clients: state.clients,
+      catalog: state.catalog,
+      lists: state.lists,
+      updatedAt: Date.now()
+    },
+    { merge: true }
+  ).catch((err) => {
+    console.error("Error al guardar en Firebase:", err);
+  });
 }
 
 function uid(prefix) {
@@ -843,5 +878,30 @@ function bindEvents() {
   });
 }
 
+function initRealtimeSync() {
+  onSnapshot(
+    SHARED_DOC_REF,
+    (snapshot) => {
+      if (!snapshot.exists()) {
+        // Primera vez: sube los datos iniciales a Firestore
+        saveState();
+        return;
+      }
+
+      const data = snapshot.data();
+      if (Array.isArray(data.clients)) state.clients = data.clients;
+      if (Array.isArray(data.catalog)) state.catalog = data.catalog;
+      if (Array.isArray(data.lists)) state.lists = data.lists;
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    },
+    (err) => {
+      console.error("Error en sincronización en tiempo real:", err);
+    }
+  );
+}
+
 bindEvents();
 render();
+initRealtimeSync();
